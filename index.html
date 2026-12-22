@@ -33,7 +33,36 @@ campus:[['01　改变路线','双人试玩中，固定路线让玩家更关注�
 tank:[['拾取与装备','首次获取炮台后自动装备。重复拾取时检查已有武器，跳过重复添加。'],['输入与反馈','按下开火、按住连发、松开停火。喷火与重力炮台分别配置开火动画和音效。'],['战斗判定','弹丸碰撞后按阵营判断伤害。编辑器内检查自身与友军免伤、敌方扣血及武器切换。']],
 maya:[['节奏','对比走路和跑步时身体重心的起伏。'],['情绪','观察摆臂幅度、头部朝向与躯干姿态如何传达情绪。'],['循环','放慢播放速度，观察动作首尾衔接。']],
 foshan:[['行前 · 选择路线','围绕第一次来佛山的半日游，结合访谈和需求问卷，确定地图与主题路线的优先级。'],['现场 · 移步观察','站在双圆门前，向侧面移动几步。观察前后两层门洞如何改变眼前的景物。'],['结束 · 讲出细节','用自己的话描述门洞如何框住远处的景色，把“框景”与亲眼见到的画面联系起来。']]}
+
+function bindMovie(v,src){
+  if(v.getAttribute('src')===src)return
+  v.release?.()
+  const wrap=document.createElement('div'),msg=document.createElement('button')
+  wrap.style.position='relative'
+  if(!v.parentNode?.hasAttribute('data-movie')){
+    v.replaceWith(wrap);wrap.dataset.movie='';wrap.append(v)
+  }
+  const host=v.parentNode
+  host.append(msg)
+  msg.style.cssText='position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);white-space:nowrap;z-index:1'
+  msg.hidden=true;msg.setAttribute('aria-live','polite')
+  const controller=new AbortController()
+  const on=(ev,fn)=>v.addEventListener(ev,fn,{signal:controller.signal})
+  let timer,resume=0
+  function clear(){clearTimeout(timer);msg.hidden=true}
+  function waiting(){clear();if(!v.paused)timer=setTimeout(()=>{if(v.paused||v.readyState>=3||v.error)return;msg.disabled=true;msg.textContent='视频加载中…';msg.hidden=false},300)}
+  for(const ev of ['play','waiting','seeking'])on(ev,waiting)
+  for(const ev of ['playing','canplay','ended'])on(ev,clear)
+  on('pause',()=>{if(!v.error)clear()})
+  on('error',()=>{if(!v.error)return;clear();resume=v.currentTime||resume;msg.disabled=false;msg.textContent='加载失败 · 点击重试';msg.hidden=false})
+  v.startAt=t=>{resume=t;v.currentTime=t;v.play().catch(()=>{})}
+  msg.onclick=()=>{clear();v.load();v.startAt(resume)}
+  v.release=()=>{controller.abort();clear();msg.remove();v.pause();v.removeAttribute('src');v.load()}
+  v.preload='none';v.poster=src.replace(/\.mp4$/,'.webp');v.src=src
+}
 function render(){
+page.querySelectorAll('video').forEach(v=>v.release?.())
+
 page.classList.toggle("foshan",location.hash==="#foshan");viewer.close();if(location.hash==="#play"){nav.innerHTML='<a href="#campus">返回作品</a>';paint();scrollTo(0,0);return}let key=location.hash.slice(1);if(!Object.hasOwn(projects,key))key='campus'
 let [title,en]=projects[key];document.title=title+' · 游戏设计作品集'
 nav.innerHTML=Object.keys(projects).filter(k=>k!='tank'||media.tank.length).map(k=>'<a class="'+(k==key?'active':'')+'" href="#'+k+'">'+projects[k][0]+'</a>').join('')
@@ -52,13 +81,13 @@ let speed=1
 for(let i=0;i<(pair&&files.length>1?2:1);i++){
 let pane=document.createElement('div'),s=document.createElement('select'),v=document.createElement('video')
 files.forEach((f,j)=>s.add(new Option(pair?['跑步 · 情绪表现','全身 · 原地走路','全身 · 不开心走路','全身 · 女性走姿','全身 · 开心走路','跑步 · 常规','半身 · 开心走路','半身 · 不开心走路','半身 · 女性走姿','全身 · 爬坡走路','表演 · 艾莎快醒醒'][j]:'行程设计 · 高保真演示',f)));s.selectedIndex=i;s.ariaLabel='选择片段'+(i+1)
-v.controls=v.playsInline=true;v.loop=v.muted=pair;v.preload='metadata';s.onchange=()=>{v.src=s.value;v.defaultPlaybackRate=speed};s.onchange();pane.append(s,v);box.append(pane)}
-for(let [name,fn] of [['从头播放',v=>{v.currentTime=0;v.play()}],['暂停',v=>v.pause()],['0.5×',v=>v.defaultPlaybackRate=v.playbackRate=speed=.5],['1×',v=>v.defaultPlaybackRate=v.playbackRate=speed=1]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>box.querySelectorAll('video').forEach(fn);stage.append(b,' ')}}
+v.controls=v.playsInline=true;v.loop=v.muted=pair;pane.append(s,v);box.append(pane);s.onchange=()=>{bindMovie(v,s.value);v.defaultPlaybackRate=v.playbackRate=speed};s.onchange()}
+for(let [name,fn] of [['从头播放',v=>v.startAt(0)],['暂停',v=>v.pause()],['0.5×',v=>v.defaultPlaybackRate=v.playbackRate=speed=.5],['1×',v=>v.defaultPlaybackRate=v.playbackRate=speed=1]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>box.querySelectorAll('video').forEach(fn);stage.append(b,' ')}}
 function showTank(){
 document.title='坦克对战游戏原型 · 游戏设计作品集'
 const shots=[[675,'近距离交火'],[45,'开阔场地瞄准'],[225,'坡道前转向'],[405,'穿过坡道'],[1170,'地面机关挑战'],[1395,'到达终点']]
 page.innerHTML=`<div id="armor"><div class="hero"><div><small>02　 /　 TANK COMBAT PROTOTYPE</small><h1>坦克对战游戏原型</h1><p>Unreal Engine 5 / Blueprint / Combat System / Gameplay Design</p><div class="actions"><button class="primary" data-time="0">▶　播放实机演示</button></div></div></div>
-<section id="combat"><small>01　 /　 GAMEPLAY</small><h2>武器与机关挑战</h2><video controls playsinline preload="metadata" poster="assets/shot405.jpg" src="${media.tank[0]||''}"></video>
+<section id="combat"><small>01　 /　 GAMEPLAY</small><h2>武器与机关挑战</h2><video controls playsinline preload="none"></video>
 <p>基于 Unreal Engine 5 纯蓝图开发的坦克对战游戏原型。从驾驶坦克、拾取炮台到瞄准开火，围绕载具操作、武器管理、射击交互和战斗反馈，将战斗规则落实到可操作的原型中。</p></section>
 <section><small>02　 /　 CAPTURES</small><h2>实机画面</h2><div class="grid">${shots.map(([n,title])=>`<div><button class="still" aria-label="放大查看${title}"><img loading="lazy" src="assets/shot${n}.jpg" alt="${title}"></button><button data-time="${n/30}"><b>▶ 00:${String(Math.floor(n/30)).padStart(2,'0')}</b>　${title}</button></div>`).join('')}</div></section>
 <section><small>03　 /　 SYSTEMS</small><h2>核心系统</h2><div class="grid">${[['载具操作','控制坦克移动、转向，并切换轮式形态。'],['武器管理','拾取时检查已有炮台，新武器自动装备，也可手动切换。'],['瞄准与射击','鼠标控制瞄准，白色准星指示目标。按住持续射击，松开停火。'],['命中与伤害','弹丸碰撞后触发爆炸并销毁。根据阵营区分敌我，只有敌方受到伤害。']].map(([a,b])=>`<article><h3>${a}</h3><p>${b}</p></article>`).join('')}</div></section>
@@ -66,7 +95,7 @@ page.innerHTML=`<div id="armor"><div class="hero"><div><small>02　 /　 TANK CO
 <section><small>05　 /　 BLUEPRINT LOGIC</small><h2>逻辑示意图</h2><p>按功能简化的流程，点击展开查看分支。录屏仅展示部分运行效果。</p>${[['武器拾取','接触炮台|检查是否持有|新增炮台|自动装备','已持有 → 跳过重复添加'],['射击','开火输入|检查开火条件|发射弹丸|按住继续射击','时机未到 → 缓存输入　/　松开 → 停止连发'],['伤害判定','弹丸碰撞|检查自身与阵营|敌方扣血','自身或友军 → 免伤　/　碰撞后播放爆炸并销毁弹丸']].map(([a,b,c])=>`<details open><summary>${a}</summary><div class="path">${b.split('|').map(t=>'<span>'+t+'</span>').join('<b>→</b>')}</div><p>${c}</p></details>`).join('')}</section>
 <dialog><img alt=""><button>关闭 ×</button></dialog></div>`
 const v=page.querySelector('video'),d=page.querySelector('dialog')
-for(const b of page.querySelectorAll('[data-time]'))b.onclick=()=>{v.scrollIntoView({block:'center'});v.currentTime=+b.dataset.time;v.play().catch(()=>v.focus())}
+bindMovie(v,media.tank[0]);for(const b of page.querySelectorAll('[data-time]'))b.onclick=()=>{v.scrollIntoView({block:'center'});v.startAt(+b.dataset.time)}
 for(const b of page.querySelectorAll('.still'))b.onclick=()=>{d.querySelector('img').src=b.firstChild.src;d.querySelector('img').alt=b.firstChild.alt;d.showModal()}
 d.onclick=()=>d.close()
 }
