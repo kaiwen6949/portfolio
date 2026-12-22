@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>游戏设计作品集 · GAME DESIGN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1014;color:#f8f7f3;font:16px/1.8 Arial,"Microsoft Yahei",sans-serif}header,nav,.bar,.actions{display:flex;align-items:center;gap:24px}header,.bar{justify-content:space-between}header{padding:0 6%;height:76px;background:#0d1014}a,button,select{color:inherit;text-decoration:none;cursor:pointer;font:inherit}button,select{border:none;background:#232831;border-radius:8px;padding:10px 18px}a:hover,nav a.active,small,b{color:#ffbe56}header strong{letter-spacing:2px;font-size:14px}header strong:before{content:'◩';font-size:24px;color:#ffbe56;vertical-align:middle;margin-right:12px}nav{font-size:14px;color:#c3c5ca}.hero{position:relative;display:flex;align-items:end;min-height:clamp(540px,76vh,860px);padding:5% 6%;background:linear-gradient(0deg,#0d1014 0%,#0d1014ba 21%,transparent 71%),linear-gradient(90deg,#07101e70,transparent 70%),url(assets/hero.webp) center 38%/cover}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(42px,6vw,100px);line-height:1.3;letter-spacing:-.04em;margin:12px 0}h2{font-size:clamp(28px,3vw,52px);line-height:1.4;margin:10px 0 24px}small{font:bold 12px/2 Arial;letter-spacing:2.6px}.hero p{font-size:clamp(16px,1.4vw,24px)}.actions{margin-top:28px;font-size:15px}.primary{display:inline-block;padding:12px 25px;border-radius:40px;background:#ffc362;color:#12151a;font-weight:bold}.primary:hover{background:white;color:#12151a}section,footer{padding:60px 6%;max-width:1660px;margin:auto}section+section,footer{border-top:1px solid #ffffff23}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.grid button{padding:0;background:none;overflow:hidden;border-radius:14px}.grid img{width:100%;display:block;transition:.35s}.grid button:hover img{transform:scale(1.04)}article{padding:26px;border-top:2px solid #ffc362;background:#171b21}article p,section>p,footer{color:#bfc4cb}h3{margin:8px 0;font-size:22px}dialog{background:#11161c;color:white;padding:12px;border:0;border-radius:14px;max-width:96vw}dialog::backdrop{background:#040709eb}dialog img{max-width:87vw;max-height:73vh;display:block;margin:auto}dialog button{padding:6px 14px}.bar{gap:8px;font-size:14px;margin:12px 0}.players{display:flex;gap:18px}.players div{flex:1;min-width:0}video,select{width:100%;margin:8px 0}video{max-height:62vh;background:black}footer{font-size:13px}button:hover{filter:brightness(1.22)}
+@media(max-width:760px){header{height:auto;align-items:start;flex-direction:column;gap:4px;padding:12px 5%}nav{gap:14px;font-size:13px;flex-wrap:wrap}.hero{min-height:530px;padding-bottom:42px;background-position:35% center}.grid{grid-template-columns:1fr;gap:12px}.cards{grid-template-columns:repeat(3,1fr);gap:6px}.cards button{border-radius:5px}section{padding:38px 5%}.actions{gap:16px}.bar{flex-wrap:wrap}.players{gap:6px}select{font-size:13px;padding:7px}small{font-size:10px}h1{font-size:11vw}}
+.game{max-width:1200px;padding-top:18px}.stats,.picks{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.picks label,.stat{flex:1;min-width:135px}.stat,aside,details{background:#191e25;padding:12px;border-radius:12px;font-size:14px}.now{box-shadow:inset 0 0 0 1px #ffbe56}.playgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}.board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tile{background-size:cover;background-position:center 7%;padding:10px;min-height:125px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;text-shadow:0 1px 4px black;font-weight:bold}.tile span{font-size:12px}.tile strong{background:#0d1014cc;border-radius:5px}.tile:disabled{cursor:default;filter:grayscale(.65) brightness(.68)}.tile.here,.tile:enabled:hover{outline:2px solid #ffbe56;filter:none}.choice{width:100%;text-align:left;margin:5px 0}.choice span,.roll,aside p,details p{color:#c6cbd3;font-size:14px}.choice:disabled{opacity:.45;cursor:default}aside p,details p{margin:10px 0}summary{cursor:pointer}details{margin-top:16px}.game select{color:white}
+@media(max-width:840px){.playgrid{grid-template-columns:1fr;gap:10px}.game{padding:6px 3%}.tile{min-height:85px;font-size:12px;line-height:1.3;padding:5px}.stat{font-size:12px;padding:6px}.stats{gap:5px;margin:6px 0}.choice{padding:6px}.game .bar{margin:5px 0}.game button:not(.tile){padding:7px 12px}.actions{flex-wrap:wrap;gap:14px}}
+.foshan{background:#0b2924;color:#faf4e3}.foshan article{background:#143a32}.foshan small,.foshan h3{color:#e6bf78}.foshan img{width:100%;display:block;margin:16px 0;border-radius:12px}.foshan #stage{max-width:850px;margin:auto}.foshan section{padding-block:36px}.foshan a{color:#e6bf78}
+
+#armor{background:#101419;color:#edf1f5;--hot:#ffa35b}
+#armor .hero{background:linear-gradient(90deg,#090d13e8,transparent 85%),linear-gradient(0deg,#101419,transparent 56%),url(assets/shot675.jpg) center/cover}
+#armor h1{font-size:clamp(32px,5vw,82px)}#armor small,#armor b{color:var(--hot)}
+#armor .primary{background:var(--hot)}#armor p{max-width:68ch;color:#c7cfd7}
+#armor video{max-height:78vh}#armor article{background:linear-gradient(120deg,#242c35,#171c22);border-top:1px solid #46505b}
+#armor .still{width:100%;padding:0;overflow:hidden}#armor img{display:block;width:100%;transition:transform .25s}#armor .still:hover img{transform:scale(1.04)}
+#armor details{border-bottom:1px solid #424951;padding:16px 0}#armor summary{cursor:pointer;font-weight:bold}
+#armor .path{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}#armor span{background:#242c35;padding:8px 14px;border-radius:6px}
+#armor section{padding-block:36px}#armor button{margin:6px 0}
+</style>
+<header><a href="#"><strong>GAME DESIGN</strong></a><nav id="nav"></nav></header>
+<main id="page"></main><footer>GAME DESIGN PORTFOLIO　 /　 游戏设计作品集</footer>
+<dialog id="viewer"><img id="face" alt="地点卡"><div class="bar"><button onclick="showCard(index-1)">←</button><span id="label"></span><button onclick="showCard(index+1)">→</button><button onclick="viewer.close()">关闭</button></div></dialog>
+<script src="game.js"></script><script src="media.js"></script><script>
+const names=['教室抢座与礼让','手机诱惑与学习自律','成绩比较与人际关系','公共资源争夺与分享','冲突与情绪管理','校园随机事件','意外等待与时间损耗','食堂抢饭与理性选择','小组作业与任务分配']
+let index=0,order=names.map((_,i)=>i)
+function showCard(i){index=(i+9)%9;let n=order[index];face.src='assets/'+n+'.webp';label.textContent=names[n];face.alt=names[n];if(!viewer.open)viewer.showModal()}
+viewer.onkeydown=e=>{if(e.key=='ArrowRight')showCard(index+1);if(e.key=='ArrowLeft')showCard(index-1)}
+function draw(shuffle){if(shuffle)for(let i=8;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+document.querySelector('.cards').innerHTML=order.map((n,i)=>'<button onclick="showCard('+i+')"><img loading="lazy" src="assets/'+n+'.webp" alt="'+names[n]+'"></button>').join('')}
+const projects={campus:['校园微观生存','TABLETOP STRATEGY'],tank:['坦克对战','TANK COMBAT PROTOTYPE'],maya:['角色动画','MAYA · MOTION STUDIES'],foshan:['循迹佛山','INTERACTION DESIGN']}
+const content={
+campus:[['01　改变路线','双人试玩中，固定路线让玩家更关注骰点。把九张地点卡随机排成方阵后，掷骰只决定先后手，路线交给玩家选择。'],['02　分配行动力','每回合有两点行动力。移动一格和触发一次事件各花一点。走两格为下轮布局，还是走一步就抢先行动？'],['03　处理合作失败','在小组作业中，如果合作被拒，发起者只剩一点精力，无法支付单人任务的两点消耗，则取消行动，地点保持开放。']],
+tank:[['拾取与装备','首次获取炮台后自动装备。重复拾取时检查已有武器，跳过重复添加。'],['输入与反馈','按下开火、按住连发、松开停火。喷火与重力炮台分别配置开火动画和音效。'],['战斗判定','弹丸碰撞后按阵营判断伤害。编辑器内检查自身与友军免伤、敌方扣血及武器切换。']],
+maya:[['节奏','对比走路和跑步时身体重心的起伏。'],['情绪','观察摆臂幅度、头部朝向与躯干姿态如何传达情绪。'],['循环','放慢播放速度，观察动作首尾衔接。']],
+foshan:[['行前 · 选择路线','围绕第一次来佛山的半日游，结合访谈和需求问卷，确定地图与主题路线的优先级。'],['现场 · 移步观察','站在双圆门前，向侧面移动几步。观察前后两层门洞如何改变眼前的景物。'],['结束 · 讲出细节','用自己的话描述门洞如何框住远处的景色，把“框景”与亲眼见到的画面联系起来。']]}
+function render(){
+page.classList.toggle("foshan",location.hash==="#foshan");viewer.close();if(location.hash==="#play"){nav.innerHTML='<a href="#campus">返回作品</a>';paint();scrollTo(0,0);return}let key=location.hash.slice(1);if(!Object.hasOwn(projects,key))key='campus'
+let [title,en]=projects[key];document.title=title+' · 游戏设计作品集'
+nav.innerHTML=Object.keys(projects).filter(k=>k!='tank'||media.tank.length).map(k=>'<a class="'+(k==key?'active':'')+'" href="#'+k+'">'+projects[k][0]+'</a>').join('')
+page.innerHTML=(key=='campus'?'<div class="hero"><div><small>01　 /　 TABLETOP STRATEGY　 ·　 V2.5</small><h1>校园微观生存</h1><p>教室只剩一个空位。抢先坐下，还是邀请同学一起学习？</p><div class="actions"><a class="primary" href="#play">同屏试玩　→</a><button onclick="deck.scrollIntoView()">九张地点卡　↓</button><a href="#campus" onclick="event.preventDefault();rules.scrollIntoView()">设计思路　↘</a></div></div></div><section id="deck"><small>THE BOARD　 /　 2–4 人 · 6 轮 · 约 30 分钟</small><div class="bar"><h2>九张卡，一座校园</h2><button onclick="draw(true)">重新洗牌 ↻</button></div><div class="grid cards"></div></section>':'<section><small>'+en+'</small><h1>'+title+'</h1><div id="stage"></div></section>')+'<section id="rules"><small>DESIGN NOTES</small><h2>'+(key=='campus'?'从掷骰竞速到自主选路':'观察与设计')+'</h2><div class="grid">'+content[key].map(([a,b])=>'<article><h3>'+a+'</h3><p>'+b+'</p></article>').join('')+'</div></section>'
+if(key==='tank'){showTank();scrollTo(0,0);return}
+if(key=='campus'){draw();rules.insertAdjacentHTML('beforeend',guide);if(match)document.querySelector('.hero .primary').textContent='返回对局 →'}else if(media[key].length)players(media[key],key=='maya')
+if(key==='foshan'){
+stage.insertAdjacentHTML('beforebegin','<p>第一次来佛山，半天能看懂什么？从选一条路线开始，到现场找出一个能讲给朋友听的文化细节。</p>')
+rules.insertAdjacentHTML('afterend','<section><small>RESEARCH　 /　 用户研究</small><h2>从查攻略到选路线</h2><p>调研报告显示，用户在意攻略是否可信、交通是否方便，也希望沿途发现特色小店。美食探索和历史文化都是受关注的路线主题。</p><h2>KANO · 八项功能的优先级</h2><div class="grid">'+[['必备需求','景点营业信息、游客实拍与评价、地图导航与地点关联'],['期望需求','主题路线推荐、周边小店与小众地点探索'],['魅力需求','文化故事讲解、非遗体验与预约'],['无差异需求','收藏、点赞、评论与分享']].map(([k,v])=>'<article><h3>'+k+'</h3><p>'+v+'</p></article>').join('')+'</div><p>据课程调研及 KANO 报告整理，结论仅用于本次原型设计。</p></section>')
+for(let [i,url] of (media.diagrams||[]).entries()){let title=['功能结构图','行程 · 低保真原型'][i];page.insertAdjacentHTML('beforeend','<section><h2>'+title+'</h2><a target="_blank" rel="noopener" href="'+url+'">查看原图 ↗<img loading="lazy" alt="'+title+'" src="'+url+'"></a></section>')}
+}
+scrollTo(0,0)}
+function players(files,pair){
+let box=document.createElement('div');box.className='players';stage.append(box)
+let speed=1
+for(let i=0;i<(pair&&files.length>1?2:1);i++){
+let pane=document.createElement('div'),s=document.createElement('select'),v=document.createElement('video')
+files.forEach((f,j)=>s.add(new Option(pair?['跑步 · 情绪表现','全身 · 原地走路','全身 · 不开心走路','全身 · 女性走姿','全身 · 开心走路','跑步 · 常规','半身 · 开心走路','半身 · 不开心走路','半身 · 女性走姿','全身 · 爬坡走路','表演 · 艾莎快醒醒'][j]:'行程设计 · 高保真演示',f)));s.selectedIndex=i;s.ariaLabel='选择片段'+(i+1)
+v.controls=v.playsInline=true;v.loop=v.muted=pair;v.preload='metadata';s.onchange=()=>{v.src=s.value;v.defaultPlaybackRate=speed};s.onchange();pane.append(s,v);box.append(pane)}
+for(let [name,fn] of [['从头播放',v=>{v.currentTime=0;v.play()}],['暂停',v=>v.pause()],['0.5×',v=>v.defaultPlaybackRate=v.playbackRate=speed=.5],['1×',v=>v.defaultPlaybackRate=v.playbackRate=speed=1]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>box.querySelectorAll('video').forEach(fn);stage.append(b,' ')}}
+function showTank(){
+document.title='坦克对战游戏原型 · 游戏设计作品集'
+const shots=[[675,'近距离交火'],[45,'开阔场地瞄准'],[225,'坡道前转向'],[405,'穿过坡道'],[1170,'地面机关挑战'],[1395,'到达终点']]
+page.innerHTML=`<div id="armor"><div class="hero"><div><small>02　 /　 TANK COMBAT PROTOTYPE</small><h1>坦克对战游戏原型</h1><p>Unreal Engine 5 / Blueprint / Combat System / Gameplay Design</p><div class="actions"><button class="primary" data-time="0">▶　播放实机演示</button></div></div></div>
+<section id="combat"><small>01　 /　 GAMEPLAY</small><h2>武器与机关挑战</h2><video controls playsinline preload="metadata" poster="assets/shot405.jpg" src="${media.tank[0]||''}"></video>
+<p>基于 Unreal Engine 5 纯蓝图开发的坦克对战游戏原型。从驾驶坦克、拾取炮台到瞄准开火，围绕载具操作、武器管理、射击交互和战斗反馈，将战斗规则落实到可操作的原型中。</p></section>
+<section><small>02　 /　 CAPTURES</small><h2>实机画面</h2><div class="grid">${shots.map(([n,title])=>`<div><button class="still" aria-label="放大查看${title}"><img loading="lazy" src="assets/shot${n}.jpg" alt="${title}"></button><button data-time="${n/30}"><b>▶ 00:${String(Math.floor(n/30)).padStart(2,'0')}</b>　${title}</button></div>`).join('')}</div></section>
+<section><small>03　 /　 SYSTEMS</small><h2>核心系统</h2><div class="grid">${[['载具操作','控制坦克移动、转向，并切换轮式形态。'],['武器管理','拾取时检查已有炮台，新武器自动装备，也可手动切换。'],['瞄准与射击','鼠标控制瞄准，白色准星指示目标。按住持续射击，松开停火。'],['命中与伤害','弹丸碰撞后触发爆炸并销毁。根据阵营区分敌我，只有敌方受到伤害。']].map(([a,b])=>`<article><h3>${a}</h3><p>${b}</p></article>`).join('')}</div></section>
+<section><small>04　 /　 DESIGN NOTES</small><h2>操作与反馈</h2>${[['自动装备','拾取后立即切换到新炮台，省去打开列表再选择的步骤，让玩家继续关注目标。'],['重复判定','写入武器列表前先判重，避免同一炮台占用多个切换位置。'],['输入缓存','短暂保留开火间隔内的输入，减少玩家略早按键却没有响应的情况。'],['武器辨识','喷火与重力炮台分别使用独立的开火动画和音效，让玩家在观察目标时也能辨认当前武器。'],['阵营规则','将碰撞反馈与扣血条件分开处理，命中自身或友军时免伤。']].map(([a,b],i)=>`<details ${i?'':'open'}><summary>${a}</summary><p>${b}</p></details>`).join('')}</section>
+<section><small>05　 /　 BLUEPRINT LOGIC</small><h2>逻辑示意图</h2><p>按功能简化的流程，点击展开查看分支。录屏仅展示部分运行效果。</p>${[['武器拾取','接触炮台|检查是否持有|新增炮台|自动装备','已持有 → 跳过重复添加'],['射击','开火输入|检查开火条件|发射弹丸|按住继续射击','时机未到 → 缓存输入　/　松开 → 停止连发'],['伤害判定','弹丸碰撞|检查自身与阵营|敌方扣血','自身或友军 → 免伤　/　碰撞后播放爆炸并销毁弹丸']].map(([a,b,c])=>`<details open><summary>${a}</summary><div class="path">${b.split('|').map(t=>'<span>'+t+'</span>').join('<b>→</b>')}</div><p>${c}</p></details>`).join('')}</section>
+<dialog><img alt=""><button>关闭 ×</button></dialog></div>`
+const v=page.querySelector('video'),d=page.querySelector('dialog')
+for(const b of page.querySelectorAll('[data-time]'))b.onclick=()=>{v.scrollIntoView({block:'center'});v.currentTime=+b.dataset.time;v.play().catch(()=>v.focus())}
+for(const b of page.querySelectorAll('.still'))b.onclick=()=>{d.querySelector('img').src=b.firstChild.src;d.querySelector('img').alt=b.firstChild.alt;d.showModal()}
+d.onclick=()=>d.close()
+}
+onhashchange=render;render()
+</script></html>

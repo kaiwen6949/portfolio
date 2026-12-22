@@ -1,0 +1,1 @@
+window.media={"maya":["assets/maya01.mp4","assets/maya02.mp4","assets/maya03.mp4","assets/maya04.mp4","assets/maya05.mp4","assets/maya06.mp4","assets/maya07.mp4","assets/maya08.mp4","assets/maya09.mp4","assets/maya10.mp4","assets/maya11.mp4"],"tank":["assets/combat.mp4"],"foshan":["assets/route.mp4"],"diagrams":["assets/structure.jpg","assets/wireframe.png"]}
