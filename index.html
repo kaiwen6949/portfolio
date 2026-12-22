@@ -27,8 +27,28 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(42px,6vw,100px);line-height:1.3;letter-sp
 #armor details{border-bottom:1px solid #424951;padding:16px 0}#armor summary{cursor:pointer;font-weight:bold}
 #armor .path{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}#armor span{background:#242c35;padding:8px 14px;border-radius:6px}
 #armor section{padding-block:36px}#armor button{margin:6px 0}
+
+#nav{gap:6px;font-size:17px;font-weight:700;counter-reset:project}
+#nav a{display:flex;align-items:center;justify-content:center;gap:9px;background:#202630;border:1px solid #39414d;border-radius:9px;padding:8px 16px;min-height:46px;color:#e1e6ed}
+#nav a:not(:only-child)::before{counter-increment:project;content:counter(project,decimal-leading-zero);font: bold 13px Arial;color:#ffbe56}
+#nav a:hover,#nav a:focus-visible{border-color:#ffbe56}
+#nav a.active{background:#ffbe56;color:#14181e;border-color:#ffbe56}
+#nav a.active::before{color:#54340a}
+.motionGuide{margin:0 0 16px;color:#d4dae2}
+.motionGuide a{font-weight:bold;color:#ffbe56;text-decoration:underline;text-underline-offset:4px}
+.players label{display:block;color:#ffbe56;font-weight:bold}
+.players select{max-width:100%;text-overflow:ellipsis}
+#motionList{margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px}
+#motionList>div{display:flex;gap:6px;align-items:center;background:#171c24;border-radius:10px;padding:8px 12px}
+#motionList span{flex:1}
+#motionList button{padding:6px 12px;min-width:44px;min-height:44px;font-weight:bold}
+#motionList [aria-pressed=true]{background:#ffbe56;color:#131820}
+.netTip:not([hidden])+.netTip{display:none}
+.netTip{font-size:14px;color:#ffcf88;margin:4px 0 10px;line-height:1.5}
+@media(max-width:1040px){header{height:auto;flex-direction:column;gap:10px;padding:12px 5%}#nav{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}#nav a{padding:7px 2px;font-size:16px;gap:5px}#nav a:only-child{grid-column:1/-1}}
+@media(max-width:720px){#nav{grid-template-columns:1fr 1fr}.players select{padding:8px 3px;font-size:14px}.motionGuide{font-size:15px}}
 </style>
-<header><a href="#"><strong>GAME DESIGN</strong></a><nav id="nav"></nav></header>
+<header><a href="#"><strong>GAME DESIGN</strong></a><nav id="nav" aria-label="切换作品"></nav></header>
 <main id="page"></main><footer>GAME DESIGN PORTFOLIO　 /　 游戏设计作品集</footer>
 <dialog id="viewer"><img id="face" alt="地点卡"><div class="bar"><button onclick="showCard(index-1)">←</button><span id="label"></span><button onclick="showCard(index+1)">→</button><button onclick="viewer.close()">关闭</button></div></dialog>
 <script src="game.js"></script><script src="media.js"></script><script>
@@ -59,13 +79,18 @@ function bindMovie(v,src,poster){
   msg.hidden=true;msg.setAttribute('aria-live','polite')
   const controller=new AbortController()
   const on=(ev,fn)=>v.addEventListener(ev,fn,{signal:controller.signal})
-  let timer,resume=0
-  function clear(){clearTimeout(timer);msg.hidden=true}
-  function waiting(){clear();if(!v.paused)timer=setTimeout(()=>{if(v.paused||v.readyState>=3||v.error)return;msg.disabled=true;msg.textContent='视频加载中…';msg.hidden=false},300)}
+  const tip=document.createElement('div')
+  tip.className='netTip';tip.hidden=true;tip.setAttribute('role','status')
+  tip.textContent='视频托管于 GitHub Pages，国内部分网络访问较慢。如有可用的国际网络或加速服务，可切换后重试。也可先浏览下方的作品介绍。'
+  const area=host.closest('.players')||host
+  area.after(tip)
+  let slow,timer,resume=0
+  function clear(){clearTimeout(timer);clearTimeout(slow);tip.hidden=true;msg.hidden=true}
+  function waiting(){clear();if(!v.paused)timer=setTimeout(()=>{if(v.paused||v.readyState>=3||v.error)return;msg.disabled=true;msg.textContent='视频加载中…';msg.hidden=false;slow=setTimeout(()=>{if(!v.paused&&v.readyState<3)tip.hidden=false},3700)},300)}
   for(const ev of ['play','waiting','seeking'])on(ev,waiting)
   for(const ev of ['playing','canplay','ended'])on(ev,clear)
   on('pause',()=>{if(!v.error)clear()})
-  on('error',()=>{if(!v.error)return;clear();resume=v.currentTime||resume;msg.disabled=false;msg.textContent='加载失败 · 点击重试';msg.hidden=false})
+  on('error',()=>{if(!v.error)return;clear();resume=v.currentTime||resume;tip.hidden=false;msg.disabled=false;msg.textContent='加载失败 · 点击重试';msg.hidden=false})
   let pendingSeek=null
   on('loadedmetadata',()=>{
     if(pendingSeek!==null){v.currentTime=pendingSeek;pendingSeek=null}
@@ -77,7 +102,7 @@ function bindMovie(v,src,poster){
     v.play().catch(()=>{})
   }
   msg.onclick=()=>{clear();v.load();v.startAt(resume)}
-  v.release=()=>{controller.abort();clear();msg.remove();v.pause();v.removeAttribute('src');v.load()}
+  v.release=()=>{controller.abort();clear();msg.remove();tip.remove();v.pause();v.removeAttribute('src');v.load()}
   v.preload='metadata';v.poster=poster||src.replace(/\.mp4$/,'.webp');v.src=src
 }
 function render(){
@@ -87,6 +112,7 @@ page.classList.toggle("foshan",location.hash==="#foshan");viewer.close();if(loca
 let [title,en]=projects[key];document.title=title+' · 游戏设计作品集'
 nav.innerHTML=Object.keys(projects).filter(k=>k!='tank'||media.tank.length).map(k=>'<a class="'+(k==key?'active':'')+'" href="#'+k+'">'+projects[k][0]+'</a>').join('')
 page.innerHTML=(key=='campus'?'<div class="hero"><div><small>01　 /　 TABLETOP STRATEGY　 ·　 V2.5</small><h1>校园微观生存</h1><p>教室只剩一个空位。抢先坐下，还是邀请同学一起学习？</p><div class="actions"><a class="primary" href="#play">同屏试玩　→</a><button onclick="deck.scrollIntoView()">九张地点卡　↓</button><a href="#campus" onclick="event.preventDefault();rules.scrollIntoView()">设计思路　↘</a></div></div></div><section id="deck"><small>THE BOARD　 /　 2–4 人 · 6 轮 · 约 30 分钟</small><div class="bar"><h2>九张卡，一座校园</h2><button onclick="draw(true)">重新洗牌 ↻</button></div><div class="grid cards"></div></section>':'<section><small>'+en+'</small><h1>'+title+'</h1><div id="stage"></div></section>')+'<section id="rules"><small>DESIGN NOTES</small><h2>'+(key=='campus'?'从掷骰竞速到自主选路':'观察与设计')+'</h2><div class="grid">'+content[key].map(([a,b])=>'<article><h3>'+a+'</h3><p>'+b+'</p></article>').join('')+'</div></section>'
+nav.querySelector('.active')?.setAttribute('aria-current','page')
 if(key==='tank'){showTank();scrollTo(0,0);return}
 if(key=='campus'){draw();rules.insertAdjacentHTML('beforeend',guide);if(match)document.querySelector('.hero .primary').textContent='返回对局 →'}else if(media[key].length)players(media[key],key=='maya')
 if(key==='foshan'){
@@ -98,11 +124,33 @@ scrollTo(0,0)}
 function players(files,pair){
 let box=document.createElement('div');box.className='players';stage.append(box)
 let speed=1
+const picks=[]
+function syncPicks(){for(const [btn,sel,j] of picks)btn.setAttribute('aria-pressed',String(sel.selectedIndex===j))}
+if(pair)box.insertAdjacentHTML('beforebegin','<p class="motionGuide"><a href="#maya">查看全部 '+files.length+' 段动画 ↓</a>　左右各选一段，点击「从头播放」同步对比。</p>')
+if(pair)stage.querySelector('.motionGuide a').onclick=e=>{e.preventDefault();document.getElementById('motionList').scrollIntoView({block:'center'})}
 for(let i=0;i<(pair&&files.length>1?2:1);i++){
 let pane=document.createElement('div'),s=document.createElement('select'),v=document.createElement('video')
 files.forEach((f,j)=>s.add(new Option(pair?['跑步 · 情绪表现','全身 · 原地走路','全身 · 不开心走路','全身 · 女性走姿','全身 · 开心走路','跑步 · 常规','半身 · 开心走路','半身 · 不开心走路','半身 · 女性走姿','全身 · 爬坡走路','表演 · 艾莎快醒醒'][j]:'行程设计 · 高保真演示',f)));s.selectedIndex=i;s.ariaLabel='选择片段'+(i+1)
-v.controls=v.playsInline=true;v.loop=v.muted=pair;pane.append(s,v);box.append(pane);s.onchange=()=>{bindMovie(v,s.value);v.defaultPlaybackRate=v.playbackRate=speed};s.onchange()}
-for(let [name,fn] of [['从头播放',v=>v.startAt(0)],['暂停',v=>v.pause()],['0.5×',v=>v.defaultPlaybackRate=v.playbackRate=speed=.5],['1×',v=>v.defaultPlaybackRate=v.playbackRate=speed=1]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>box.querySelectorAll('video').forEach(fn);stage.append(b,' ')}}
+v.controls=v.playsInline=true;v.loop=v.muted=pair;if(pair){const label=document.createElement("label");label.textContent=i?"B · 右侧动画":"A · 左侧动画";s.id="motion"+i;label.htmlFor=s.id;pane.append(label)}pane.append(s,v);box.append(pane);s.onchange=()=>{bindMovie(v,s.value);v.defaultPlaybackRate=v.playbackRate=speed;syncPicks()};s.onchange()}
+for(let [name,fn] of [['从头播放',v=>v.startAt(0)],['暂停',v=>v.pause()],['0.5×',v=>v.defaultPlaybackRate=v.playbackRate=speed=.5],['1×',v=>v.defaultPlaybackRate=v.playbackRate=speed=1]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>box.querySelectorAll('video').forEach(fn);stage.append(b,' ')}
+if(pair){
+ const list=document.createElement('div'),sels=[...box.querySelectorAll('select')]
+ list.id='motionList'
+ stage.insertAdjacentHTML('beforeend','<p style="margin-top:28px"><b>全部动作</b>　点 A 放到左侧，点 B 放到右侧。</p>')
+ files.forEach((_,j)=>{
+   const row=document.createElement('div'),title=sels[0].options[j].text
+   row.innerHTML='<span>'+title+'</span>'
+   sels.forEach((sel,i)=>{
+     const btn=document.createElement('button')
+     btn.textContent=i?'B':'A';btn.setAttribute('aria-label',title+' · '+(i?'放到右侧':'放到左侧'))
+     btn.onclick=()=>{if(sel.selectedIndex!==j){sel.selectedIndex=j;sel.onchange()}}
+     picks.push([btn,sel,j]);row.append(btn)
+   })
+   list.append(row)
+ })
+ stage.append(list);syncPicks()
+}
+}
 function showTank(){
 prioritizeTankPoster()
 document.title='坦克对战游戏原型 · 游戏设计作品集'
