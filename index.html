@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>游戏设计作品集 · GAME DESIGN</title>
+<!doctype html><html lang="zh-CN"><meta charset=utf-8>
+<script>
+function prioritizeTankPoster(){
+  if(document.getElementById('tank-poster-hint'))return
+  const hint=document.createElement('link')
+  hint.id='tank-poster-hint'
+  hint.rel='preload';hint.as='image';hint.fetchPriority='high'
+  hint.href='assets/shot405.jpg'
+  document.head.append(hint)
+}
+if(location.hash==='#tank')prioritizeTankPoster()
+</script><meta name=viewport content="width=device-width,initial-scale=1"><title>游戏设计作品集 · GAME DESIGN</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d1014;color:#f8f7f3;font:16px/1.8 Arial,"Microsoft Yahei",sans-serif}header,nav,.bar,.actions{display:flex;align-items:center;gap:24px}header,.bar{justify-content:space-between}header{padding:0 6%;height:76px;background:#0d1014}a,button,select{color:inherit;text-decoration:none;cursor:pointer;font:inherit}button,select{border:none;background:#232831;border-radius:8px;padding:10px 18px}a:hover,nav a.active,small,b{color:#ffbe56}header strong{letter-spacing:2px;font-size:14px}header strong:before{content:'◩';font-size:24px;color:#ffbe56;vertical-align:middle;margin-right:12px}nav{font-size:14px;color:#c3c5ca}.hero{position:relative;display:flex;align-items:end;min-height:clamp(540px,76vh,860px);padding:5% 6%;background:linear-gradient(0deg,#0d1014 0%,#0d1014ba 21%,transparent 71%),linear-gradient(90deg,#07101e70,transparent 70%),url(assets/hero.webp) center 38%/cover}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(42px,6vw,100px);line-height:1.3;letter-spacing:-.04em;margin:12px 0}h2{font-size:clamp(28px,3vw,52px);line-height:1.4;margin:10px 0 24px}small{font:bold 12px/2 Arial;letter-spacing:2.6px}.hero p{font-size:clamp(16px,1.4vw,24px)}.actions{margin-top:28px;font-size:15px}.primary{display:inline-block;padding:12px 25px;border-radius:40px;background:#ffc362;color:#12151a;font-weight:bold}.primary:hover{background:white;color:#12151a}section,footer{padding:60px 6%;max-width:1660px;margin:auto}section+section,footer{border-top:1px solid #ffffff23}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.grid button{padding:0;background:none;overflow:hidden;border-radius:14px}.grid img{width:100%;display:block;transition:.35s}.grid button:hover img{transform:scale(1.04)}article{padding:26px;border-top:2px solid #ffc362;background:#171b21}article p,section>p,footer{color:#bfc4cb}h3{margin:8px 0;font-size:22px}dialog{background:#11161c;color:white;padding:12px;border:0;border-radius:14px;max-width:96vw}dialog::backdrop{background:#040709eb}dialog img{max-width:87vw;max-height:73vh;display:block;margin:auto}dialog button{padding:6px 14px}.bar{gap:8px;font-size:14px;margin:12px 0}.players{display:flex;gap:18px}.players div{flex:1;min-width:0}video,select{width:100%;margin:8px 0}video{max-height:62vh;background:black}footer{font-size:13px}button:hover{filter:brightness(1.22)}
@@ -34,7 +45,7 @@ tank:[['拾取与装备','首次获取炮台后自动装备。重复拾取时检
 maya:[['节奏','对比走路和跑步时身体重心的起伏。'],['情绪','观察摆臂幅度、头部朝向与躯干姿态如何传达情绪。'],['循环','放慢播放速度，观察动作首尾衔接。']],
 foshan:[['行前 · 选择路线','围绕第一次来佛山的半日游，结合访谈和需求问卷，确定地图与主题路线的优先级。'],['现场 · 移步观察','站在双圆门前，向侧面移动几步。观察前后两层门洞如何改变眼前的景物。'],['结束 · 讲出细节','用自己的话描述门洞如何框住远处的景色，把“框景”与亲眼见到的画面联系起来。']]}
 
-function bindMovie(v,src){
+function bindMovie(v,src,poster){
   if(v.getAttribute('src')===src)return
   v.release?.()
   const wrap=document.createElement('div'),msg=document.createElement('button')
@@ -55,10 +66,19 @@ function bindMovie(v,src){
   for(const ev of ['playing','canplay','ended'])on(ev,clear)
   on('pause',()=>{if(!v.error)clear()})
   on('error',()=>{if(!v.error)return;clear();resume=v.currentTime||resume;msg.disabled=false;msg.textContent='加载失败 · 点击重试';msg.hidden=false})
-  v.startAt=t=>{resume=t;v.currentTime=t;v.play().catch(()=>{})}
+  let pendingSeek=null
+  on('loadedmetadata',()=>{
+    if(pendingSeek!==null){v.currentTime=pendingSeek;pendingSeek=null}
+  })
+  v.startAt=t=>{
+    resume=t
+    pendingSeek=v.readyState===0?t:null
+    if(pendingSeek===null)v.currentTime=t
+    v.play().catch(()=>{})
+  }
   msg.onclick=()=>{clear();v.load();v.startAt(resume)}
   v.release=()=>{controller.abort();clear();msg.remove();v.pause();v.removeAttribute('src');v.load()}
-  v.preload='none';v.poster=src.replace(/\.mp4$/,'.webp');v.src=src
+  v.preload='metadata';v.poster=poster||src.replace(/\.mp4$/,'.webp');v.src=src
 }
 function render(){
 page.querySelectorAll('video').forEach(v=>v.release?.())
@@ -84,10 +104,11 @@ files.forEach((f,j)=>s.add(new Option(pair?['跑步 · 情绪表现','全身 · 
 v.controls=v.playsInline=true;v.loop=v.muted=pair;pane.append(s,v);box.append(pane);s.onchange=()=>{bindMovie(v,s.value);v.defaultPlaybackRate=v.playbackRate=speed};s.onchange()}
 for(let [name,fn] of [['从头播放',v=>v.startAt(0)],['暂停',v=>v.pause()],['0.5×',v=>v.defaultPlaybackRate=v.playbackRate=speed=.5],['1×',v=>v.defaultPlaybackRate=v.playbackRate=speed=1]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>box.querySelectorAll('video').forEach(fn);stage.append(b,' ')}}
 function showTank(){
+prioritizeTankPoster()
 document.title='坦克对战游戏原型 · 游戏设计作品集'
 const shots=[[675,'近距离交火'],[45,'开阔场地瞄准'],[225,'坡道前转向'],[405,'穿过坡道'],[1170,'地面机关挑战'],[1395,'到达终点']]
 page.innerHTML=`<div id="armor"><div class="hero"><div><small>02　 /　 TANK COMBAT PROTOTYPE</small><h1>坦克对战游戏原型</h1><p>Unreal Engine 5 / Blueprint / Combat System / Gameplay Design</p><div class="actions"><button class="primary" data-time="0">▶　播放实机演示</button></div></div></div>
-<section id="combat"><small>01　 /　 GAMEPLAY</small><h2>武器与机关挑战</h2><video controls playsinline preload="none"></video>
+<section id="combat"><small>01　 /　 GAMEPLAY</small><h2>武器与机关挑战</h2><video controls playsinline preload="metadata"></video>
 <p>基于 Unreal Engine 5 纯蓝图开发的坦克对战游戏原型。从驾驶坦克、拾取炮台到瞄准开火，围绕载具操作、武器管理、射击交互和战斗反馈，将战斗规则落实到可操作的原型中。</p></section>
 <section><small>02　 /　 CAPTURES</small><h2>实机画面</h2><div class="grid">${shots.map(([n,title])=>`<div><button class="still" aria-label="放大查看${title}"><img loading="lazy" src="assets/shot${n}.jpg" alt="${title}"></button><button data-time="${n/30}"><b>▶ 00:${String(Math.floor(n/30)).padStart(2,'0')}</b>　${title}</button></div>`).join('')}</div></section>
 <section><small>03　 /　 SYSTEMS</small><h2>核心系统</h2><div class="grid">${[['载具操作','控制坦克移动、转向，并切换轮式形态。'],['武器管理','拾取时检查已有炮台，新武器自动装备，也可手动切换。'],['瞄准与射击','鼠标控制瞄准，白色准星指示目标。按住持续射击，松开停火。'],['命中与伤害','弹丸碰撞后触发爆炸并销毁。根据阵营区分敌我，只有敌方受到伤害。']].map(([a,b])=>`<article><h3>${a}</h3><p>${b}</p></article>`).join('')}</div></section>
@@ -95,7 +116,7 @@ page.innerHTML=`<div id="armor"><div class="hero"><div><small>02　 /　 TANK CO
 <section><small>05　 /　 BLUEPRINT LOGIC</small><h2>逻辑示意图</h2><p>按功能简化的流程，点击展开查看分支。录屏仅展示部分运行效果。</p>${[['武器拾取','接触炮台|检查是否持有|新增炮台|自动装备','已持有 → 跳过重复添加'],['射击','开火输入|检查开火条件|发射弹丸|按住继续射击','时机未到 → 缓存输入　/　松开 → 停止连发'],['伤害判定','弹丸碰撞|检查自身与阵营|敌方扣血','自身或友军 → 免伤　/　碰撞后播放爆炸并销毁弹丸']].map(([a,b,c])=>`<details open><summary>${a}</summary><div class="path">${b.split('|').map(t=>'<span>'+t+'</span>').join('<b>→</b>')}</div><p>${c}</p></details>`).join('')}</section>
 <dialog><img alt=""><button>关闭 ×</button></dialog></div>`
 const v=page.querySelector('video'),d=page.querySelector('dialog')
-bindMovie(v,media.tank[0]);for(const b of page.querySelectorAll('[data-time]'))b.onclick=()=>{v.scrollIntoView({block:'center'});v.startAt(+b.dataset.time)}
+bindMovie(v,media.tank[0],'assets/shot405.jpg');for(const b of page.querySelectorAll('[data-time]'))b.onclick=()=>{v.scrollIntoView({block:'center'});v.startAt(+b.dataset.time)}
 for(const b of page.querySelectorAll('.still'))b.onclick=()=>{d.querySelector('img').src=b.firstChild.src;d.querySelector('img').alt=b.firstChild.alt;d.showModal()}
 d.onclick=()=>d.close()
 }
