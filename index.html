@@ -43,8 +43,11 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(42px,6vw,100px);line-height:1.3;letter-sp
 #motionList span{flex:1}
 #motionList button{padding:6px 12px;min-width:44px;min-height:44px;font-weight:bold}
 #motionList [aria-pressed=true]{background:#ffbe56;color:#131820}
-.netTip:not([hidden])+.netTip{display:none}
-.netTip{font-size:14px;color:#ffcf88;margin:4px 0 10px;line-height:1.5}
+#motionList>div{display:block;min-width:0}
+#motionList .caption{display:flex;align-items:center;gap:6px}
+#motionList video{aspect-ratio:8/5;border-radius:7px;display:block}
+#stage summary{cursor:pointer;color:#ffbe56;font-weight:bold;padding:12px 0}
+.netTip{border-left:3px solid #ffbe56;padding:10px 14px;background:#ffffff09;font-size:15px;color:#ffcf88;margin:4px 0 10px;line-height:1.5}
 @media(max-width:1040px){header{height:auto;flex-direction:column;gap:10px;padding:12px 5%}#nav{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}#nav a{padding:7px 2px;font-size:16px;gap:5px}#nav a:only-child{grid-column:1/-1}}
 @media(max-width:720px){#nav{grid-template-columns:1fr 1fr}.players select{padding:8px 3px;font-size:14px}.motionGuide{font-size:15px}}
 </style>
@@ -65,7 +68,10 @@ tank:[['拾取与装备','首次获取炮台后自动装备。重复拾取时检
 maya:[['节奏','对比走路和跑步时身体重心的起伏。'],['情绪','观察摆臂幅度、头部朝向与躯干姿态如何传达情绪。'],['循环','放慢播放速度，观察动作首尾衔接。']],
 foshan:[['行前 · 选择路线','围绕第一次来佛山的半日游，结合访谈和需求问卷，确定地图与主题路线的优先级。'],['现场 · 移步观察','站在双圆门前，向侧面移动几步。观察前后两层门洞如何改变眼前的景物。'],['结束 · 讲出细节','用自己的话描述门洞如何框住远处的景色，把“框景”与亲眼见到的画面联系起来。']]}
 
-function bindMovie(v,src,poster){
+function networkNote(target){
+ target.insertAdjacentHTML('beforebegin','<p class="netTip"><b>播放提示</b>　视频托管于 GitHub Pages，国内部分网络访问较慢。如有可用的国际网络或加速服务，可切换后重试。也可先浏览下方的作品介绍。</p>')
+}
+function bindMovie(v,src,poster,preload='metadata'){
   if(v.getAttribute('src')===src)return
   v.release?.()
   const wrap=document.createElement('div'),msg=document.createElement('button')
@@ -79,18 +85,13 @@ function bindMovie(v,src,poster){
   msg.hidden=true;msg.setAttribute('aria-live','polite')
   const controller=new AbortController()
   const on=(ev,fn)=>v.addEventListener(ev,fn,{signal:controller.signal})
-  const tip=document.createElement('div')
-  tip.className='netTip';tip.hidden=true;tip.setAttribute('role','status')
-  tip.textContent='视频托管于 GitHub Pages，国内部分网络访问较慢。如有可用的国际网络或加速服务，可切换后重试。也可先浏览下方的作品介绍。'
-  const area=host.closest('.players')||host
-  area.after(tip)
-  let slow,timer,resume=0
-  function clear(){clearTimeout(timer);clearTimeout(slow);tip.hidden=true;msg.hidden=true}
-  function waiting(){clear();if(!v.paused)timer=setTimeout(()=>{if(v.paused||v.readyState>=3||v.error)return;msg.disabled=true;msg.textContent='视频加载中…';msg.hidden=false;slow=setTimeout(()=>{if(!v.paused&&v.readyState<3)tip.hidden=false},3700)},300)}
+  let timer,resume=0
+  function clear(){clearTimeout(timer);msg.hidden=true}
+  function waiting(){clear();if(!v.paused)timer=setTimeout(()=>{if(v.paused||v.readyState>=3||v.error)return;msg.disabled=true;msg.textContent='视频加载中…';msg.hidden=false},300)}
   for(const ev of ['play','waiting','seeking'])on(ev,waiting)
   for(const ev of ['playing','canplay','ended'])on(ev,clear)
   on('pause',()=>{if(!v.error)clear()})
-  on('error',()=>{if(!v.error)return;clear();resume=v.currentTime||resume;tip.hidden=false;msg.disabled=false;msg.textContent='加载失败 · 点击重试';msg.hidden=false})
+  on('error',()=>{if(!v.error)return;clear();resume=v.currentTime||resume;msg.disabled=false;msg.textContent='加载失败 · 点击重试';msg.hidden=false})
   let pendingSeek=null
   on('loadedmetadata',()=>{
     if(pendingSeek!==null){v.currentTime=pendingSeek;pendingSeek=null}
@@ -102,8 +103,8 @@ function bindMovie(v,src,poster){
     v.play().catch(()=>{})
   }
   msg.onclick=()=>{clear();v.load();v.startAt(resume)}
-  v.release=()=>{controller.abort();clear();msg.remove();tip.remove();v.pause();v.removeAttribute('src');v.load()}
-  v.preload='metadata';v.poster=poster||src.replace(/\.mp4$/,'.webp');v.src=src
+  v.release=()=>{controller.abort();clear();msg.remove();v.pause();v.removeAttribute('src');v.load()}
+  v.preload=preload;v.poster=poster||src.replace(/\.mp4$/,'.webp');v.src=src
 }
 function render(){
 page.querySelectorAll('video').forEach(v=>v.release?.())
@@ -126,25 +127,43 @@ let box=document.createElement('div');box.className='players';stage.append(box)
 let speed=1
 const picks=[]
 function syncPicks(){for(const [btn,sel,j] of picks)btn.setAttribute('aria-pressed',String(sel.selectedIndex===j))}
-if(pair)box.insertAdjacentHTML('beforebegin','<p class="motionGuide"><a href="#maya">查看全部 '+files.length+' 段动画 ↓</a>　左右各选一段，点击「从头播放」同步对比。</p>')
-if(pair)stage.querySelector('.motionGuide a').onclick=e=>{e.preventDefault();document.getElementById('motionList').scrollIntoView({block:'center'})}
+networkNote(stage)
+const controls=pair?document.createElement('details'):stage
+if(pair){
+ controls.innerHTML='<summary>双屏对比 · 展开选择 A / B</summary>'
+ stage.append(controls);controls.append(box)
+ controls.ontoggle=()=>{if(!controls.open)box.querySelectorAll('video').forEach(v=>v.pause())}
+}
 for(let i=0;i<(pair&&files.length>1?2:1);i++){
 let pane=document.createElement('div'),s=document.createElement('select'),v=document.createElement('video')
 files.forEach((f,j)=>s.add(new Option(pair?['跑步 · 情绪表现','全身 · 原地走路','全身 · 不开心走路','全身 · 女性走姿','全身 · 开心走路','跑步 · 常规','半身 · 开心走路','半身 · 不开心走路','半身 · 女性走姿','全身 · 爬坡走路','表演 · 艾莎快醒醒'][j]:'行程设计 · 高保真演示',f)));s.selectedIndex=i;s.ariaLabel='选择片段'+(i+1)
-v.controls=v.playsInline=true;v.loop=v.muted=pair;if(pair){const label=document.createElement("label");label.textContent=i?"B · 右侧动画":"A · 左侧动画";s.id="motion"+i;label.htmlFor=s.id;pane.append(label)}pane.append(s,v);box.append(pane);s.onchange=()=>{bindMovie(v,s.value);v.defaultPlaybackRate=v.playbackRate=speed;syncPicks()};s.onchange()}
-for(let [name,fn] of [['从头播放',v=>v.startAt(0)],['暂停',v=>v.pause()],['0.5×',v=>v.defaultPlaybackRate=v.playbackRate=speed=.5],['1×',v=>v.defaultPlaybackRate=v.playbackRate=speed=1]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>box.querySelectorAll('video').forEach(fn);stage.append(b,' ')}
+v.controls=v.playsInline=true;v.loop=v.muted=pair;if(pair){const label=document.createElement("label");label.textContent=i?"B · 右侧动画":"A · 左侧动画";s.id="motion"+i;label.htmlFor=s.id;pane.append(label)}pane.append(s,v);box.append(pane);s.onchange=()=>{bindMovie(v,s.value,null,pair?'none':'metadata');v.defaultPlaybackRate=v.playbackRate=speed;syncPicks()};s.onchange()}
+for(let [name,fn] of [['从头播放',v=>v.startAt(0)],['暂停',v=>v.pause()],['0.5×',v=>v.defaultPlaybackRate=v.playbackRate=speed=.5],['1×',v=>v.defaultPlaybackRate=v.playbackRate=speed=1]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>box.querySelectorAll('video').forEach(fn);controls.append(b,' ')}
 if(pair){
  const list=document.createElement('div'),sels=[...box.querySelectorAll('select')]
  list.id='motionList'
- stage.insertAdjacentHTML('beforeend','<p style="margin-top:28px"><b>全部动作</b>　点 A 放到左侧，点 B 放到右侧。</p>')
+ stage.insertAdjacentHTML('beforeend','<p class="motionGuide"><b>'+files.length+' 段动画</b>　点击画面直接播放，或用 A、B 选两段进行双屏对比。</p>')
+ function label(){controls.firstChild.textContent='双屏对比 · '+sels.map(s=>s.selectedOptions[0].text).join(' / ')+'  ↕'}
+ for(const sel of sels)sel.addEventListener('change',label)
+ label()
+ stage.addEventListener('play',e=>{
+   if(!e.target.isConnected)return
+   const solo=list.contains(e.target)
+   stage.querySelectorAll('video').forEach(v=>{if(v!==e.target&&(solo||list.contains(v)))v.pause()})
+ },true)
  files.forEach((_,j)=>{
    const row=document.createElement('div'),title=sels[0].options[j].text
-   row.innerHTML='<span>'+title+'</span>'
+   const movie=document.createElement('video'),caption=document.createElement('div')
+   movie.controls=movie.playsInline=movie.loop=movie.muted=true
+   movie.setAttribute('aria-label',title)
+   caption.className='caption';caption.innerHTML='<span>'+title+'</span>'
+   row.append(movie,caption)
+   bindMovie(movie,files[j],null,'none')
    sels.forEach((sel,i)=>{
      const btn=document.createElement('button')
      btn.textContent=i?'B':'A';btn.setAttribute('aria-label',title+' · '+(i?'放到右侧':'放到左侧'))
-     btn.onclick=()=>{if(sel.selectedIndex!==j){sel.selectedIndex=j;sel.onchange()}}
-     picks.push([btn,sel,j]);row.append(btn)
+     btn.onclick=()=>{if(sel.selectedIndex!==j){sel.selectedIndex=j;sel.onchange()}label();controls.open=true;controls.scrollIntoView({block:"start"})}
+     picks.push([btn,sel,j]);caption.append(btn)
    })
    list.append(row)
  })
@@ -164,7 +183,7 @@ page.innerHTML=`<div id="armor"><div class="hero"><div><small>02　 /　 TANK CO
 <section><small>05　 /　 BLUEPRINT LOGIC</small><h2>逻辑示意图</h2><p>按功能简化的流程，点击展开查看分支。录屏仅展示部分运行效果。</p>${[['武器拾取','接触炮台|检查是否持有|新增炮台|自动装备','已持有 → 跳过重复添加'],['射击','开火输入|检查开火条件|发射弹丸|按住继续射击','时机未到 → 缓存输入　/　松开 → 停止连发'],['伤害判定','弹丸碰撞|检查自身与阵营|敌方扣血','自身或友军 → 免伤　/　碰撞后播放爆炸并销毁弹丸']].map(([a,b,c])=>`<details open><summary>${a}</summary><div class="path">${b.split('|').map(t=>'<span>'+t+'</span>').join('<b>→</b>')}</div><p>${c}</p></details>`).join('')}</section>
 <dialog><img alt=""><button>关闭 ×</button></dialog></div>`
 const v=page.querySelector('video'),d=page.querySelector('dialog')
-bindMovie(v,media.tank[0],'assets/shot405.jpg');for(const b of page.querySelectorAll('[data-time]'))b.onclick=()=>{v.scrollIntoView({block:'center'});v.startAt(+b.dataset.time)}
+networkNote(v);bindMovie(v,media.tank[0],'assets/shot405.jpg');for(const b of page.querySelectorAll('[data-time]'))b.onclick=()=>{v.scrollIntoView({block:'center'});v.startAt(+b.dataset.time)}
 for(const b of page.querySelectorAll('.still'))b.onclick=()=>{d.querySelector('img').src=b.firstChild.src;d.querySelector('img').alt=b.firstChild.alt;d.showModal()}
 d.onclick=()=>d.close()
 }
